@@ -34,6 +34,12 @@ An intelligent automation tool for inventors, entrepreneurs, and IP professional
 3. Connect your API credentials to the **OpenAI Node** and **HTTP Request Node**.
 4. Click **Execute Workflow**.
 
+### 💡 Pro Tip for Better Accuracy
+To get more precise Prior Art (existing technology) results, you can add a `keywords` field in the **Edit Fields** node:
+1. Open the **Edit Fields** node.
+2. Add a new string assignment with the name `keywords`.
+3. Fill in specific technical terms (e.g., "GNN, semiconductor, low-latency").
+The workflow will automatically combine these keywords with your title to perform a much deeper Google search.
 ---
 
 ## 📊 Sample Output
