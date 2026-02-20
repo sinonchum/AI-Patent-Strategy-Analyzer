@@ -1,0 +1,360 @@
+{
+  "name": "My workflow copy for",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f4961470-0fe1-44ed-aa18-30e824ea4e52",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fea83ace-643d-4414-836b-9b68fb8bcc57",
+              "name": "title",
+              "value": "Smart Coffee Mug",
+              "type": "string"
+            },
+            {
+              "id": "efd4438b-d6b7-41a8-a7cf-97a07e56cf40",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "ece25fda-999f-456e-8548-884ced6a3be4",
+              "name": "description",
+              "value": "A mug that keeps coffee at a constant temperature via app control.",
+              "type": "string"
+            },
+            {
+              "id": "bc750f46-ae2a-4601-91ec-21b1e25b5aee",
+              "name": "user_email",
+              "value": "your-email@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e05df01e-47e2-431b-ba29-36324e9d743a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Analyze the following patent invention idea based on the provided details and real-world prior art context.\n\n1. PROJECT DETAILS:\nTarget Country: {{ $json[\"country\"] }}\nOutput Language: English\nTitle: {{ $json[\"title\"] }}\nDescription: {{ $json[\"description\"] }}\n\n2. PRIOR ART SEARCH RESULTS (Google Patents):\nThe following patents were found in a preliminary search.\nYou MUST incorporate these findings into your \"Strategic Risk Analysis\".\n\nCRITICAL INSTRUCTION:\n- If a specific patent in the list below threatens the novelty of this idea, you must CITE it in the \"rationale\" field (e.g., \"High risk due to significant feature overlap with US11223344B2\").\n- Do not ignore this context.\n\n{{ $json[\"priorArtText\"] }}"
+            },
+            {
+              "role": "system",
+              "content": "You are a Senior IP Analyst and Patent Strategist. Analyze the user's idea strictly based on patent examination guidelines.\n\nOutput ONLY valid JSON. \n\nJSON Structure:\n{\n  \"patentIdea\": { \"title\": \"...\", \"country\": \"...\", \"description\": \"...\" },\n  \"timeline\": { \"conceptDevelopment\": \"...\", \"patentApplication\": \"...\", \"marketLaunch\": \"...\" },\n  \"riskAssessment\": {\n    \"technical\": { \"level\": \"...\", \"rationale\": \"...\" },\n    \"market\": { \"level\": \"...\", \"rationale\": \"...\" },\n    \"financial\": { \"level\": \"...\", \"rationale\": \"...\" }\n  },\n  \"filingStrategy\": {\n    \"recommendedPath\": \"e.g., Provisional Patent Application\",\n    \"costSavingTips\": \"Specific advice on how to reduce attorney or filing fees for this specific tech.\",\n    \"nextSteps\": [\"Action 1\", \"Action 2\"]\n  },\n  \"draftClaims\": [\n    \"Independent Claim 1: A system comprising...\",\n    \"Dependent Claim 2: The system of claim 1, further comprising...\"\n  ]\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "e54e587e-4fe2-4414-8e74-830da0acb309",
+      "name": "Message a model"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step 1: Retrieve data\nconst data = items[0].json;\n\n// Step 2: Extract new fields\nconst idea = data.patentIdea || {};\nconst timeline = data.timeline || {};\nconst risks = data.riskAssessment || {};\nconst strategy = data.filingStrategy || {};\nconst claims = data.draftClaims || [];\n// Look back to the format node for search results\nlet citations = [];\ntry {\n    citations = $(\"Format Search Results\").first().json.priorArtContext || [];\n} catch (e) { citations = []; }\n\n// Helper: Risk Color\nfunction getRiskColor(level) {\n    if (!level) return \"#777\";\n    const l = level.toLowerCase();\n    if (l.includes(\"high\")) return \"#d9534f\"; \n    if (l.includes(\"medium\")) return \"#f0ad4e\"; \n    return \"#5cb85c\"; \n}\n\n// Step 3: Build HTML Template\nconst htmlTemplate = `\n<div style=\"font-family: Arial, sans-serif; max-width: 650px; margin: 0 auto; border: 1px solid #ddd; background: #fff;\">\n  \n  <div style=\"background: #2c3e50; color: #fff; padding: 20px; text-align: center;\">\n    <h2 style=\"margin:0;\">Strategic Patent Assessment</h2>\n    <p style=\"font-size:12px; margin:5px 0 0 0;\">CONFIDENTIAL STRATEGY REPORT</p>\n  </div>\n\n  <div style=\"padding: 20px;\">\n    <h4 style=\"color:#c0392b; border-bottom: 2px solid #c0392b;\">STRATEGIC RISK ANALYSIS</h4>\n    <p style=\"font-size:13px;\"><b>Technical:</b> ${risks.technical?.level} - <i>${risks.technical?.rationale}</i></p>\n    <p style=\"font-size:13px;\"><b>Market:</b> ${risks.market?.level} - <i>${risks.market?.rationale}</i></p>\n\n    <div style=\"margin-top:25px; background:#e8f4fd; padding:15px; border-radius:5px; border-left:5px solid #2980b9;\">\n      <h4 style=\"margin:0 0 10px 0; color:#2980b9;\">💰 COST-SAVING FILING STRATEGY</h4>\n      <p style=\"font-size:14px;\"><strong>Recommended Path:</strong> ${strategy.recommendedPath}</p>\n      <p style=\"font-size:13px; color:#444;\"><strong>Analyst Tip:</strong> ${strategy.costSavingTips}</p>\n      <ul style=\"font-size:13px; margin-top:10px;\">\n        ${(strategy.nextSteps || []).map(step => `<li>${step}</li>`).join('')}\n      </ul>\n    </div>\n\n    <div style=\"margin-top:25px; border:1px dashed #7f8c8d; padding:15px;\">\n      <h4 style=\"margin:0 0 10px 0; color:#7f8c8d;\">📝 DRAFT CLAIMS (CONCEPTUAL)</h4>\n      <p style=\"font-size:11px; color:#999; margin-bottom:10px;\">Use these drafts to save time when consulting with a patent attorney.</p>\n      ${claims.map(claim => `<div style=\"font-size:12px; font-family:monospace; background:#f4f4f4; padding:8px; margin-bottom:5px;\">${claim}</div>`).join('')}\n    </div>\n\n    <h4 style=\"margin-top:25px; color:#8e44ad; border-bottom: 2px solid #8e44ad;\">POTENTIAL PRIOR ART</h4>\n    ${citations.map(c => `<p style=\"font-size:12px;\"><a href=\"${c.link}\">${c.title}</a><br>${c.snippet}</p>`).join('')}\n  </div>\n\n  <div style=\"background:#f9f9f9; padding:15px; text-align:center; font-size:10px; color:#999;\">\n    NOT LEGAL ADVICE • AI-GENERATED PRELIMINARY ANALYSIS\n  </div>\n</div>\n`;\n\n// Clean and Return\nconst cleanHtml = htmlTemplate.replace(/\\n/g, \"\");\nreturn { json: { html_report: cleanHtml, email_subject: `Patent Strategy: ${idea.title}` } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "398787bd-4345-4280-b022-cb7e6db4581c",
+      "name": "Generate HTML Report"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step 1: Get raw search results from the HTTP Request node\n// Serper returns data in 'organic' array\nconst searchResults = items[0].json.organic || [];\n\n// Step 2: Format for HTML (Clean Array)\nconst formattedCitations = searchResults.map(item => {\n    return {\n        // Remove standard Google suffixes for cleaner UI\n        title: item.title ? item.title.replace(\" - Google Patents\", \"\") : \"Unknown Patent\",\n        link: item.link,\n        snippet: item.snippet || \"No snippet available.\"\n    };\n});\n\n// Step 3: Format for AI Context (String Block)\nconst aiContextString = formattedCitations.map((c, index) => {\n    return `[${index + 1}] Title: ${c.title}\\n    Snippet: ${c.snippet}\\n    Link: ${c.link}`;\n}).join(\"\\n\\n\");\n\n\n// Step 4: Pass data forward\n// Use the spread operator (...userInput) to ensure user_email is kept\nconst userInput = $(\"Edit Fields\").first().json; \n\nreturn {\n    json: {\n        ...userInput,                        // This includes user_email, title, country, etc.\n        priorArtContext: formattedCitations, \n        priorArtText: aiContextString        \n    }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "7111c104-6343-4f97-8ac7-0600b2c7865c",
+      "name": "Format Search Results"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "PASTE_YOUR_SERPER_API_KEY_HERE"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"q\": \"site:patents.google.com {{ $(\"Edit Fields\").first().json.title }}\",\n  \"num\": 3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "a7193635-3e81-415b-8575-0a06ab96d914",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $node[\"Format Search Results\"].json.user_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.html_report }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "5c98cf96-8898-4fbd-bb8f-c788d75f802c",
+      "name": "Send a message",
+      "webhookId": "8ef3dc7b-cf6e-41bc-a4bb-47d64e587a15"
+    },
+    {
+      "parameters": {
+        "content": "STEP 1: USER INPUT - Enter your invention details and receiver email here.",
+        "height": 96,
+        "width": 208,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        144,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "39587c38-c7a2-4640-a9b8-c5fd9f51d5ff",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "STEP 2: LIVE PATENT RESEARCH - Fetching real-time data from Google Patents via Serper API.",
+        "height": 96,
+        "width": 208,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "589a0173-2f3c-4d7e-8cec-f1465d6a7fcd",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "STEP 3: AI STRATEGIST - Generating feasibility analysis, cost-saving tips, and draft claims.",
+        "height": 96,
+        "width": 224,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1008,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "c11011d6-46a5-4de2-8236-237cb5b051da",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step 1: Get the input data\nconst data = items[0].json;\nlet aiText;\n\n// --- CRITICAL FIX START ---\n// Based on your screenshot: json -> output (Array) -> [0] -> content (Array) -> [0] -> text\nif (data.output && Array.isArray(data.output) && data.output[0]) {\n    // Digging into the array structure\n    const messageItem = data.output[0];\n    \n    if (messageItem.content && Array.isArray(messageItem.content) && messageItem.content[0]) {\n        aiText = messageItem.content[0].text;\n    }\n}\n// Fallback: If output is just an object (not array)\nelse if (data.output && !Array.isArray(data.output) && data.output.content && Array.isArray(data.output.content)) {\n    aiText = data.output.content[0].text;\n}\n// --- CRITICAL FIX END ---\n\n// Validation\nif (!aiText) {\n    // If still failing, print the structure of 'output' to debug\n    throw new Error(\"Could not find text. Type of output is: \" + (Array.isArray(data.output) ? \"Array\" : typeof data.output));\n}\n\n// Step 2: Clean the data\nlet cleanJsonString = aiText;\ncleanJsonString = cleanJsonString.replace(/```json/g, \"\"); \ncleanJsonString = cleanJsonString.replace(/```/g, \"\");     \ncleanJsonString = cleanJsonString.trim();                  \n\n// Step 3: Parse JSON\ntry {\n  return {\n    json: JSON.parse(cleanJsonString)\n  };\n} catch (error) {\n  return {\n    json: {\n      error: \"JSON Parse Failed\",\n      raw: aiText\n    }\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "34b7a9c6-1720-439f-959c-21dc9a8747bd",
+      "name": "Clean Data"
+    },
+    {
+      "parameters": {
+        "content": "STEP 4: REPORT DELIVERY - Formatting professional HTML and sending to user's inbox.",
+        "height": 96,
+        "width": 208,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1424,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "2995248d-adf0-47c2-a7e9-8ee5ae3d1135",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "CONFIG REQUIRED: Paste your Serper.dev API Key in the Headers tab of this node",
+        "height": 80,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "b20929b0-9cfd-4e1b-b512-f01f181c0f05",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "PRO TIP: Recommended model is GPT-4o for the best strategic reasoning.",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "9013d0cf-9f4b-4ae4-a194-3a65a93aa2eb",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Clean Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Search Results": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Format Search Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate HTML Report": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Data": {
+      "main": [
+        [
+          {
+            "node": "Generate HTML Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "2e52a05d-4da1-449d-8b31-b3dabc494141",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ea809557d512948008abff95b4bd2de6fa4cc4ec16117740a7bd8b73a227cf7"
+  },
+  "id": "U24MyqVPrMCnEsIn",
+  "tags": []
+}
